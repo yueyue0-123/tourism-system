@@ -1,0 +1,76 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Главная — Туристическая ИС{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">Туристическая информационная система</span>
+        <h1>Планируйте поездки и открывайте новые места</h1>
+        <p class="hero-text">
+            Единый сервис для поиска достопримечательностей, покупки билетов,
+            подбора проживания и публикации личных путеводителей.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="{% url 'scenic_list' %}">
+                Каталог достопримечательностей
+            </a>
+            <a class="btn btn-light btn-lg" href="{% url 'guide_list' %}">
+                Путеводители
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Разделы приложения</h2>
+            <p class="muted">Основные пользовательские сценарии туристической ИС.</p>
+        </div>
+    </div>
+    <div class="feature-grid">
+        <a class="feature-card" href="{% url 'scenic_list' %}">
+            <span class="feature-icon">01</span>
+            <h3>Достопримечательности</h3>
+            <p>Каталог объектов с описанием, категориями, рейтингом и билетами.</p>
+            <span class="feature-link">Открыть каталог →</span>
+        </a>
+        <a class="feature-card" href="{% url 'ticket_list' %}">
+            <span class="feature-icon">02</span>
+            <h3>Билеты и заказы</h3>
+            <p>Выбор типа билета, оформление заказа и онлайн-оплата.</p>
+            <span class="feature-link">Перейти к билетам →</span>
+        </a>
+        <a class="feature-card" href="{% url 'accommodation_list' %}">
+            <span class="feature-icon">03</span>
+            <h3>Проживание рядом</h3>
+            <p>Гостиницы, хостелы и гостевые дома рядом с объектами посещения.</p>
+            <span class="feature-link">Подобрать проживание →</span>
+        </a>
+        <a class="feature-card" href="{% url 'guide_list' %}">
+            <span class="feature-icon">04</span>
+            <h3>Путеводители</h3>
+            <p>Личные travel-заметки и маршруты, созданные пользователями.</p>
+            <span class="feature-link">Читать путеводители →</span>
+        </a>
+    </div>
+</section>
+
+<section class="notice-card">
+    <div>
+        <span class="eyebrow">Этап разработки</span>
+        <h2>Маршруты и прототипы страниц</h2>
+        <p>
+            Сейчас в проекте созданы Django-проект, список страниц, маршруты и
+            прототипы представлений. Модели данных, бизнес-логика, формы и
+            разграничение доступа будут добавлены на следующих этапах.
+        </p>
+    </div>
+    <div class="notice-links">
+        <a class="btn btn-light" href="{% url 'profile' %}">Личный кабинет</a>
+        <a class="btn btn-light" href="{% url 'collection' %}">Избранное</a>
+        <a class="btn btn-light" href="{% url 'login' %}">Вход</a>
+    </div>
+</section>
+{% endblock %}

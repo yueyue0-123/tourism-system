@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ page_title|default:"Туристическая ИС" }} — Туристическая ИС{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'tourism/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="{% url 'home' %}">Туристическая ИС</a>
+        <nav class="top-nav" aria-label="Основная навигация">
+            <a href="{% url 'scenic_list' %}">Достопримечательности</a>
+            <a href="{% url 'ticket_list' %}">Билеты</a>
+            <a href="{% url 'accommodation_list' %}">Проживание</a>
+            <a href="{% url 'guide_list' %}">Путеводители</a>
+        </nav>
+        <div class="auth-links">
+            <a class="upper-link" href="{% url 'login' %}">Вход</a>
+            <a class="btn btn-light btn-sm" href="{% url 'register' %}">Регистрация</a>
+        </div>
+    </div>
+</header>
+
+<main class="container page-main">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <span>Туристическая информационная система · Django-прототип</span>
+        <span class="footer-links">
+            <a href="{% url 'profile' %}">Личный кабинет</a>
+            <a href="{% url 'my_guide_list' %}">Мои путеводители</a>
+            <a href="{% url 'admin:index' %}">Администрирование</a>
+        </span>
+    </div>
+</footer>
+</body>
+</html>

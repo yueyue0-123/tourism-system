@@ -1,0 +1,71 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}{{ page_title }} — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'home' %}">Главная</a>
+    <span>/</span>
+    <span>{{ page_title }}</span>
+</div>
+
+<article class="prototype-card">
+    <div class="prototype-head">
+        <div>
+            <span class="eyebrow">Страница-прототип</span>
+            <h1>{{ page_title }}</h1>
+            <p class="lead">{{ page_description }}</p>
+        </div>
+        <div class="meta-box">
+            <span class="meta-label">Планируемый доступ</span>
+            <span class="meta-value">{{ access }}</span>
+        </div>
+    </div>
+
+    <div class="prototype-note">
+        Это прототип представления. Сейчас страница только демонстрирует
+        маршрут и структуру; бизнес-логика и работа с данными будут
+        реализованы на следующих этапах.
+    </div>
+
+    {% if route_params %}
+        <section class="prototype-section">
+            <h2>Параметры маршрута</h2>
+            <table class="params">
+                <thead>
+                    <tr>
+                        <th>Параметр</th>
+                        <th>Значение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for name, value in route_params.items %}
+                        <tr>
+                            <td><code>{{ name }}</code></td>
+                            <td>{{ value }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+
+    <section class="prototype-section">
+        <h2>Планируемая функциональность</h2>
+        <ul class="check-list">
+            {% for item in planned %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="prototype-section">
+        <h2>Маршрут</h2>
+        <p class="route-line"><code>{{ request_path }}</code></p>
+    </section>
+
+    <div class="prototype-actions">
+        <a class="btn btn-primary" href="{% url 'home' %}">На главную</a>
+    </div>
+</article>
+{% endblock %}
