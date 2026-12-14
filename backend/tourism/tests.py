@@ -100,12 +100,12 @@ class PagePrototypeTests(TestCase):
                          '/guide/edit/4/')
 
     def test_views_are_prototypes(self):
-        for name in ('home', 'scenic_list', 'scenic_detail',
-                     'ticket_list', 'ticket_booking', 'order_list',
-                     'payment', 'payment_result', 'payment_failed',
-                     'accommodation_list', 'accommodation_detail',
-                     'guide_list', 'guide_detail', 'guide_edit',
-                     'my_guide_list', 'profile', 'collection',
+        for name in ('home', 'scenic_list', 'scenic_by_category',
+                     'scenic_detail', 'ticket_list', 'ticket_booking',
+                     'order_list', 'payment', 'payment_result',
+                     'payment_failed', 'accommodation_list',
+                     'accommodation_detail', 'guide_list', 'guide_detail',
+                     'guide_edit', 'my_guide_list', 'profile', 'collection',
                      'login_page', 'register_page'):
             with self.subTest(view=name):
                 self.assertTrue(callable(getattr(views, name)))
