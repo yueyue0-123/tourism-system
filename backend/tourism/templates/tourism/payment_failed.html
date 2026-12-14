@@ -1,0 +1,18 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Ошибка оплаты — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="result-card result-failed">
+    <span class="result-icon">!</span>
+    <h1>Оплата не прошла</h1>
+    <p class="result-text">
+        Платёж не был подтверждён. Проверьте выбранный способ оплаты и
+        попробуйте ещё раз.
+    </p>
+    <div class="result-actions">
+        <a class="btn btn-primary" href="{% url 'order_list' %}">Мои заказы</a>
+        <a class="btn btn-light" href="{% url 'home' %}">На главную</a>
+    </div>
+</div>
+{% endblock %}

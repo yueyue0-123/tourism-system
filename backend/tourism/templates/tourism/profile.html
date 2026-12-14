@@ -1,0 +1,60 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Личный кабинет — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Личный кабинет</h1>
+        <p class="muted">
+            {{ user.username }} · {{ user.get_role_display }}
+            {% if user.email %}· {{ user.email }}{% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <a class="stat-card" href="{% url 'order_list' %}">
+        <strong>{{ orders_count }}</strong>
+        <span>заказов</span>
+    </a>
+    <a class="stat-card" href="{% url 'my_guide_list' %}">
+        <strong>{{ guides_count }}</strong>
+        <span>путеводителей</span>
+    </a>
+    <a class="stat-card" href="{% url 'collection' %}">
+        <strong>{{ scenic_favorites }} + {{ guide_favorites }}</strong>
+        <span>в избранном</span>
+    </a>
+</div>
+
+<div class="two-column">
+    <div class="form-card">
+        <h2>Профиль</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% include 'tourism/_form_fields.html' %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Сохранить профиль</button>
+                <a class="btn btn-light" href="{% url 'collection' %}">Избранное</a>
+            </div>
+        </form>
+    </div>
+
+    <aside class="summary-card">
+        <span class="eyebrow">Аккаунт</span>
+        <h2>{{ user.display_name }}</h2>
+        <ul class="summary-list">
+            <li><span>Логин</span><strong>{{ user.username }}</strong></li>
+            <li><span>Роль</span><strong>{{ user.get_role_display }}</strong></li>
+            <li><span>Телефон</span><strong>{{ user.phone|default:"не указан" }}</strong></li>
+            <li><span>Дата регистрации</span><strong>{{ user.date_joined|date:"d.m.Y" }}</strong></li>
+        </ul>
+        <div class="summary-links">
+            <a class="btn btn-light btn-sm" href="{% url 'order_list' %}">Мои заказы</a>
+            <a class="btn btn-light btn-sm" href="{% url 'my_guide_list' %}">Мои путеводители</a>
+            <a class="btn btn-light btn-sm" href="{% url 'collection' %}">Избранное</a>
+        </div>
+    </aside>
+</div>
+{% endblock %}

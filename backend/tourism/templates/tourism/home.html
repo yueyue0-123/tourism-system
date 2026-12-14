@@ -19,58 +19,129 @@
                 Путеводители
             </a>
         </div>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <strong>{{ stats.scenics }}</strong>
+                <span>достопримечательностей</span>
+            </div>
+            <div class="hero-stat">
+                <strong>{{ stats.guides }}</strong>
+                <span>путеводителей</span>
+            </div>
+            <div class="hero-stat">
+                <strong>{{ stats.accommodations }}</strong>
+                <span>мест проживания</span>
+            </div>
+            <div class="hero-stat">
+                <strong>{{ stats.tickets }}</strong>
+                <span>типов билетов</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if categories %}
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Категории достопримечательностей</h2>
+            <p class="muted">Выберите направление поездки.</p>
+        </div>
+    </div>
+    <div class="category-chips">
+        {% for category in categories %}
+            <a class="chip" href="{% url 'scenic_by_category' category.pk %}">
+                {{ category.name }}
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Популярные достопримечательности</h2>
+            <p class="muted">Высокий рейтинг и яркие впечатления.</p>
+        </div>
+        <a class="btn btn-light" href="{% url 'scenic_list' %}">Все объекты</a>
+    </div>
+    <div class="cards">
+        {% for scenic in featured_scenics %}
+            <article class="card">
+                <div class="card-top">
+                    <span class="badge">
+                        {{ scenic.category.name|default:"Без категории" }}
+                    </span>
+                    <span class="rating">★ {{ scenic.rating }}</span>
+                </div>
+                <h3 class="card-title">
+                    <a href="{% url 'scenic_detail' scenic.pk %}">{{ scenic.name }}</a>
+                </h3>
+                <p class="location">{{ scenic.location }}</p>
+                <p class="description">{{ scenic.description|truncatechars:110 }}</p>
+                <div class="card-bottom">
+                    <span class="price">
+                        {% if scenic.price %}¥{{ scenic.price }}{% else %}Бесплатно{% endif %}
+                    </span>
+                    <a class="btn btn-link" href="{% url 'scenic_detail' scenic.pk %}">
+                        Подробнее →
+                    </a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty">Достопримечательности ещё не добавлены.</div>
+        {% endfor %}
     </div>
 </section>
 
 <section class="section">
     <div class="section-head">
         <div>
-            <h2>Разделы приложения</h2>
-            <p class="muted">Основные пользовательские сценарии туристической ИС.</p>
+            <h2>Путеводители пользователей</h2>
+            <p class="muted">Личные маршруты и полезные советы.</p>
         </div>
+        <a class="btn btn-light" href="{% url 'guide_list' %}">Все путеводители</a>
     </div>
-    <div class="feature-grid">
-        <a class="feature-card" href="{% url 'scenic_list' %}">
-            <span class="feature-icon">01</span>
-            <h3>Достопримечательности</h3>
-            <p>Каталог объектов с описанием, категориями, рейтингом и билетами.</p>
-            <span class="feature-link">Открыть каталог →</span>
-        </a>
-        <a class="feature-card" href="{% url 'ticket_list' %}">
-            <span class="feature-icon">02</span>
-            <h3>Билеты и заказы</h3>
-            <p>Выбор типа билета, оформление заказа и онлайн-оплата.</p>
-            <span class="feature-link">Перейти к билетам →</span>
-        </a>
-        <a class="feature-card" href="{% url 'accommodation_list' %}">
-            <span class="feature-icon">03</span>
-            <h3>Проживание рядом</h3>
-            <p>Гостиницы, хостелы и гостевые дома рядом с объектами посещения.</p>
-            <span class="feature-link">Подобрать проживание →</span>
-        </a>
-        <a class="feature-card" href="{% url 'guide_list' %}">
-            <span class="feature-icon">04</span>
-            <h3>Путеводители</h3>
-            <p>Личные travel-заметки и маршруты, созданные пользователями.</p>
-            <span class="feature-link">Читать путеводители →</span>
-        </a>
+    <div class="cards">
+        {% for guide in guides %}
+            <article class="card">
+                <div class="card-top">
+                    <span class="badge">Путеводитель</span>
+                    <span class="muted">{{ guide.created_at|date:"d.m.Y" }}</span>
+                </div>
+                <h3 class="card-title">
+                    <a href="{% url 'guide_detail' guide.pk %}">{{ guide.title }}</a>
+                </h3>
+                <p class="location">Автор: {{ guide.user.display_name }}</p>
+                <p class="description">{{ guide.content|striptags|truncatechars:110 }}</p>
+                <div class="card-bottom">
+                    <span class="muted">{{ guide.views }} просмотров</span>
+                    <a class="btn btn-link" href="{% url 'guide_detail' guide.pk %}">
+                        Читать →
+                    </a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="empty">Пока нет опубликованных путеводителей.</div>
+        {% endfor %}
     </div>
 </section>
 
+{% if not user.is_authenticated %}
 <section class="notice-card">
     <div>
-        <span class="eyebrow">Этап разработки</span>
-        <h2>Маршруты и прототипы страниц</h2>
+        <span class="eyebrow">Личный кабинет</span>
+        <h2>Войдите, чтобы бронировать билеты и создавать путеводители</h2>
         <p>
-            Сейчас в проекте созданы Django-проект, список страниц, маршруты и
-            прототипы представлений. Модели данных, бизнес-логика, формы и
-            разграничение доступа будут добавлены на следующих этапах.
+            После регистрации вам будут доступны заказы, избранное, личные
+            путеводители и история платежей.
         </p>
     </div>
     <div class="notice-links">
-        <a class="btn btn-light" href="{% url 'profile' %}">Личный кабинет</a>
-        <a class="btn btn-light" href="{% url 'collection' %}">Избранное</a>
+        <a class="btn btn-primary" href="{% url 'register' %}">Регистрация</a>
         <a class="btn btn-light" href="{% url 'login' %}">Вход</a>
     </div>
 </section>
+{% endif %}
 {% endblock %}

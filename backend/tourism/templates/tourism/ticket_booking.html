@@ -1,0 +1,59 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Бронирование билета — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'scenic_detail' scenic.pk %}">← {{ scenic.name }}</a>
+</div>
+
+<div class="page-head">
+    <div>
+        <h1>Бронирование билета</h1>
+        <p class="muted">{{ scenic.name }} · {{ scenic.location }}</p>
+    </div>
+</div>
+
+<div class="two-column">
+    <div class="form-card">
+        {% if available_tickets %}
+            <form method="post">
+                {% csrf_token %}
+                {% include 'tourism/_form_fields.html' %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Оформить заказ</button>
+                    <a class="btn btn-light" href="{% url 'scenic_detail' scenic.pk %}">Отмена</a>
+                </div>
+            </form>
+        {% else %}
+            <div class="empty">
+                Для этой достопримечательности нет билетов в наличии.
+                <div class="empty-action">
+                    <a class="btn btn-light" href="{% url 'scenic_detail' scenic.pk %}">
+                        Вернуться к объекту
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <aside class="summary-card">
+        <span class="eyebrow">Достопримечательность</span>
+        <h2>{{ scenic.name }}</h2>
+        <p class="muted">{{ scenic.category.name|default:"Без категории" }}</p>
+        <p class="description">{{ scenic.description|truncatechars:180 }}</p>
+        {% if available_tickets %}
+            <h3>Доступные билеты</h3>
+            <ul class="summary-list">
+                {% for ticket in available_tickets %}
+                    <li>
+                        <span>{{ ticket.ticket_name }}</span>
+                        <strong>¥{{ ticket.current_price }}</strong>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <p class="muted">Стоимость посещения: {% if scenic.price %}¥{{ scenic.price }}{% else %}бесплатно{% endif %}</p>
+    </aside>
+</div>
+{% endblock %}

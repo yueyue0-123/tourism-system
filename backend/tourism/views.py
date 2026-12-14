@@ -1,459 +1,483 @@
 # -*- coding: utf-8 -*-
 """
-tourism/views.py — прототипы представлений страниц приложения.
+tourism/views.py — представления страниц приложения.
 
-На этом этапе каждый прототип только формирует контекст и отображает
-шаблон-заглушку с описанием страницы, её будущей функциональностью и
-маршрутными параметрами. Бизнес-логика, модели данных, формы и проверка
-прав доступа будут добавлены на следующих этапах.
-
-Динамические страницы принимают параметры маршрута (идентификаторы), но
-пока не обращаются к базе данных: прототип показывает переданное значение
-в шаблоне.
+Реализованы основные пользовательские сценарии: каталог и карточка
+достопримечательности, билеты и оформление заказа, оплата, проживание,
+путеводители, избранное, профиль, вход и регистрация.
 """
 
 from __future__ import annotations
 
-from django.shortcuts import render
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView, LogoutView
+from django.core.exceptions import PermissionDenied
+from django.db.models import Avg, F, Q
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from .forms import (
+    BookingForm, GuideForm, LoginForm, PaymentForm, ProfileForm, RegisterForm,
+)
+from .models import (
+    Accommodation, Comment, Guide, GuideCollection, Order, Payment, Scenic,
+    ScenicCategory, ScenicCollection, Ticket, User,
+)
 
 
-def _prototype(request, *, title, description, access, planned,
-               route_params=None):
-    """Общий рендер страницы-прототипа.
-
-    :param title: заголовок страницы
-    :param description: краткое описание назначения страницы
-    :param access: планируемый уровень доступа
-    :param planned: список планируемых элементов страницы
-    :param route_params: параметры динамического маршрута (id и т. п.)
-    """
-    return render(request, 'tourism/placeholder.html', {
-        'page_title': title,
-        'page_description': description,
-        'access': access,
-        'planned': planned,
-        'route_params': route_params or {},
-        'request_path': request.path,
-    })
-
+# ──────────────────────────────────────────────────────────────────────────
+#  Главная и достопримечательности
+# ──────────────────────────────────────────────────────────────────────────
 
 def home(request):
-    """Главная страница приложения (прототип).
-
-    Маршрут: /. Доступ: все пользователи.
-    """
-    return render(request, 'tourism/home.html', {
-        'page_title': 'Главная',
-        'page_description': (
-            'Главная страница туристической информационной системы: '
-            'витрина разделов и быстрый переход к каталогу.'
+    """Главная страница: витрина разделов и популярные объекты."""
+    context = {
+        'featured_scenics': (
+            Scenic.objects.select_related('category')
+            .order_by('-rating', 'id')[:4]
         ),
-    })
+        'categories': ScenicCategory.objects.all()[:6],
+        'guides': (
+            Guide.objects.filter(status=Guide.Status.PUBLISHED)
+            .select_related('user')
+            .order_by('-created_at')[:3]
+        ),
+        'stats': {
+            'scenics': Scenic.objects.count(),
+            'guides': Guide.objects.filter(
+                status=Guide.Status.PUBLISHED).count(),
+            'accommodations': Accommodation.objects.count(),
+            'tickets': Ticket.objects.filter(is_active=True).count(),
+        },
+    }
+    return render(request, 'tourism/home.html', context)
 
 
-# ── Достопримечательности ───────────────────────────────────────────────
+def _scenic_filter_params(request):
+    q = (request.GET.get('q') or '').strip()
+    category_id = (request.GET.get('category') or '').strip()
+    return q, category_id
+
+
+def _filtered_scenics(request):
+    q, category_id = _scenic_filter_params(request)
+    scenics = Scenic.objects.select_related('category').order_by('id')
+    if q:
+        scenics = scenics.filter(
+            Q(name__icontains=q)
+            | Q(description__icontains=q)
+            | Q(location__icontains=q)
+        )
+    if category_id:
+        try:
+            scenics = scenics.filter(category_id=int(category_id))
+        except ValueError:
+            category_id = ''
+    return scenics, q, category_id
+
 
 def scenic_list(request):
-    """Каталог достопримечательностей (прототип).
-
-    Маршрут: /scenic/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Достопримечательности',
-        description=(
-            'Каталог достопримечательностей: список объектов с кратким '
-            'описанием, категорией, рейтингом и ссылкой на подробную '
-            'карточку.'
-        ),
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Поиск по названию, описанию и местоположению',
-            'Фильтрация по категориям и региону',
-            'Сортировка по рейтингу и стоимости',
-            'Карточки с изображением и рейтингом',
-            'Постраничный вывод',
-        ],
-    )
+    """Каталог достопримечательностей с поиском и фильтром по категории."""
+    scenics, q, category_id = _filtered_scenics(request)
+    context = {
+        'scenics': scenics,
+        'q': q,
+        'selected_category': category_id,
+        'categories': ScenicCategory.objects.all(),
+        'total': Scenic.objects.count(),
+    }
+    return render(request, 'tourism/scenic_list.html', context)
 
 
 def scenic_by_category(request, category_id):
-    """Достопримечательности выбранной категории (прототип).
-
-    Маршрут: /scenic/category/<category_id>/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Достопримечательности по категории',
-        description=(
-            'Список достопримечательностей, отфильтрованных по выбранной '
-            'категории.'
-        ),
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Заголовок и описание категории',
-            'Список достопримечательностей категории',
-            'Переход к карточке объекта',
-            'Возврат к полному каталогу',
-        ],
-        route_params={'category_id': category_id},
-    )
+    """Достопримечательности выбранной категории."""
+    category = get_object_or_404(ScenicCategory, pk=category_id)
+    scenics = Scenic.objects.filter(category=category).select_related(
+        'category').order_by('id')
+    context = {
+        'category': category,
+        'scenics': scenics,
+        'q': '',
+        'selected_category': str(category.pk),
+        'categories': ScenicCategory.objects.all(),
+        'total': Scenic.objects.count(),
+    }
+    return render(request, 'tourism/scenic_list.html', context)
 
 
 def scenic_detail(request, pk):
-    """Карточка достопримечательности (прототип).
-
-    Маршрут: /scenic/<pk>/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Достопримечательность',
-        description=(
-            'Детальная страница достопримечательности: описание, фотографии, '
-            'режим работы, стоимость, рейтинг, отзывы и связанные билеты.'
-        ),
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Галерея изображений и основные сведения',
-            'Описание и схема расположения на карте',
-            'Блок билетов и переход к бронированию',
-            'Список проживания рядом',
-            'Отзывы и оценки пользователей',
-        ],
-        route_params={'pk': pk},
+    """Карточка достопримечательности."""
+    scenic = get_object_or_404(
+        Scenic.objects.select_related('category'), pk=pk)
+    is_favorite = (
+        request.user.is_authenticated
+        and ScenicCollection.objects.filter(
+            user=request.user, scenic=scenic).exists()
     )
+    context = {
+        'scenic': scenic,
+        'tickets': scenic.tickets.filter(is_active=True).order_by('price'),
+        'accommodations': scenic.accommodations.all(),
+        'comments': scenic.comments.select_related('user')[:8],
+        'is_favorite': is_favorite,
+    }
+    return render(request, 'tourism/scenic_detail.html', context)
 
 
-# ── Билеты, заказы и оплата ─────────────────────────────────────────────
+# ──────────────────────────────────────────────────────────────────────────
+#  Билеты, заказы и оплата
+# ──────────────────────────────────────────────────────────────────────────
 
 def ticket_list(request):
-    """Страница выбора билетов (прототип).
-
-    Маршрут: /tickets/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Билеты',
-        description=(
-            'Страница выбора типа билета и даты посещения достопримечательности.'
-        ),
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Список типов билетов (взрослый, детский, студенческий)',
-            'Календарь выбора даты посещения',
-            'Проверка остатка билетов',
-            'Блок расчёта стоимости',
-        ],
+    """Список билетов, доступных для покупки."""
+    tickets = (
+        Ticket.objects.filter(is_active=True)
+        .select_related('scenic', 'scenic__category')
+        .order_by('scenic__name', 'price')
     )
+    return render(request, 'tourism/ticket_list.html', {
+        'tickets': tickets,
+    })
 
 
+@login_required
 def ticket_booking(request, scenic_id):
-    """Оформление заказа билета (прототип).
+    """Оформление заказа билета для выбранной достопримечательности."""
+    scenic = get_object_or_404(
+        Scenic.objects.select_related('category'), pk=scenic_id)
+    available = scenic.tickets.filter(is_active=True, stock__gt=0)
 
-    Маршрут: /ticket/booking/<scenic_id>/.
-    Доступ: авторизованный пользователь.
-    """
-    return _prototype(
-        request,
-        title='Бронирование билета',
-        description=(
-            'Форма оформления заказа билета для выбранной достопримечательности.'
-        ),
-        access='Авторизованный пользователь (USER)',
-        planned=[
-            'Выбор даты, времени и количества билетов',
-            'Данные посетителя (ФИО, телефон, документ)',
-            'Проверка остатка билетов',
-            'Расчёт итоговой суммы',
-            'Создание заказа и переход к оплате',
-        ],
-        route_params={'scenic_id': scenic_id},
-    )
+    if request.method == 'POST':
+        form = BookingForm(request.POST, scenic=scenic)
+        if form.is_valid():
+            order = form.save(commit=False)
+            order.user = request.user
+            order.scenic = scenic
+            order.scenic_name = scenic.name
+            order.ticket = form.cleaned_data['ticket']
+            order.ticket_name = order.ticket.ticket_name
+            order.unit_price = order.ticket.current_price
+            order.total_amount = order.unit_price * order.quantity
+            order.status = Order.Status.PENDING
+            order.save()
+
+            # Остаток билетов уменьшается при оформлении заказа
+            ticket = order.ticket
+            ticket.stock = max(0, ticket.stock - order.quantity)
+            ticket.save(update_fields=['stock', 'updated_at'])
+
+            messages.success(
+                request,
+                f'Заказ {order.order_no} оформлен. Осталось оплатить его.',
+            )
+            return redirect('payment', order_id=order.pk)
+    else:
+        initial = {}
+        if request.GET.get('ticket'):
+            initial['ticket'] = request.GET.get('ticket')
+        form = BookingForm(scenic=scenic, initial=initial)
+
+    return render(request, 'tourism/ticket_booking.html', {
+        'scenic': scenic,
+        'form': form,
+        'available_tickets': available,
+    })
 
 
+@login_required
 def order_list(request):
-    """Список заказов пользователя (прототип).
-
-    Маршрут: /orders/. Доступ: авторизованный пользователь.
-    """
-    return _prototype(
-        request,
-        title='Мои заказы',
-        description=(
-            'Список заказов текущего пользователя с датами, суммами и '
-            'статусами оплаты.'
-        ),
-        access='Авторизованный пользователь (USER)',
-        planned=[
-            'Заказы с состоянием (не оплачен, оплачен, завершён)',
-            'Переход к деталям и оплате заказа',
-            'История платежей',
-            'Оформление возврата (при наличии)',
-        ],
+    """Мои заказы."""
+    orders = (
+        Order.objects.filter(user=request.user)
+        .select_related('scenic', 'ticket')
+        .order_by('-created_at')
     )
+    return render(request, 'tourism/order_list.html', {'orders': orders})
 
 
+@login_required
 def payment(request, order_id):
-    """Страница оплаты заказа (прототип).
-
-    Маршрут: /payment/alipay/<order_id>/.
-    Доступ: авторизованный пользователь (владелец заказа).
-    """
-    return _prototype(
-        request,
-        title='Оплата заказа',
-        description='Страница оплаты заказа через платёжный сервис.',
-        access='Авторизованный пользователь (USER)',
-        planned=[
-            'Сводка по заказу и итоговая сумма',
-            'Выбор способа оплаты (Alipay / WeChat / карта)',
-            'Переход к платёжному сервису',
-            'Ожидание и обработка результата оплаты',
-        ],
-        route_params={'order_id': order_id},
+    """Оплата заказа (демонстрационный платёжный сценарий)."""
+    order = get_object_or_404(
+        Order.objects.select_related('scenic', 'ticket'),
+        pk=order_id, user=request.user,
     )
+    if order.status == Order.Status.PAID:
+        return redirect(
+            f"{reverse('payment_result')}?order={order.order_no}")
+
+    if request.method == 'POST':
+        form = PaymentForm(request.POST)
+        if form.is_valid():
+            method = form.cleaned_data['payment_method']
+            pay_time = timezone.now()
+            Payment.objects.create(
+                order=order,
+                order_no=order.order_no,
+                user=request.user,
+                amount=order.total_amount,
+                payment_method=method,
+                trade_no=f'DEMO-{order.order_no}',
+                status=Payment.Status.SUCCESS,
+                pay_time=pay_time,
+            )
+            order.status = Order.Status.PAID
+            order.payment_method = method
+            order.payment_time = pay_time
+            order.save(update_fields=['status', 'payment_method',
+                                      'payment_time', 'updated_at'])
+            messages.success(request, 'Оплата прошла успешно.')
+            return redirect(
+                f"{reverse('payment_result')}?order={order.order_no}")
+    else:
+        form = PaymentForm(initial={
+            'payment_method': order.payment_method
+            or Order.PaymentMethod.ALIPAY,
+        })
+
+    return render(request, 'tourism/payment.html', {
+        'order': order,
+        'form': form,
+    })
 
 
 def payment_result(request):
-    """Страница результата оплаты (прототип).
-
-    Маршрут: /payment/result/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Результат оплаты',
-        description='Сообщение об успешной оплате заказа.',
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Статус платежа и номер заказа',
-            'Итоговая сумма и дата операции',
-            'Ссылка на заказы и каталог',
-        ],
-    )
+    """Сообщение об успешной оплате."""
+    order = None
+    order_no = request.GET.get('order')
+    if order_no and request.user.is_authenticated:
+        order = Order.objects.filter(
+            order_no=order_no, user=request.user).first()
+    return render(request, 'tourism/payment_result.html', {
+        'order': order,
+        'order_no': order_no,
+    })
 
 
 def payment_failed(request):
-    """Страница ошибки оплаты (прототип).
-
-    Маршрут: /payment-failed/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Ошибка оплаты',
-        description='Сообщение о неудачной оплате и способах повторить платёж.',
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Причина ошибки',
-            'Кнопка повторить оплату',
-            'Ссылка на контакты поддержки',
-        ],
-    )
+    """Сообщение об ошибке оплаты."""
+    return render(request, 'tourism/payment_failed.html')
 
 
-# ── Проживание ──────────────────────────────────────────────────────────
+# ──────────────────────────────────────────────────────────────────────────
+#  Проживание
+# ──────────────────────────────────────────────────────────────────────────
 
 def accommodation_list(request):
-    """Список объектов проживания (прототип).
-
-    Маршрут: /accommodation/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Проживание рядом',
-        description=(
-            'Подбор объектов проживания (гостиницы, хостелы, гостевые дома) '
-            'рядом с достопримечательностями.'
-        ),
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Карточки объектов с фотографией и ценой',
-            'Фильтр по типу, цене и расстоянию до объекта',
-            'Привязка к достопримечательности',
-            'Переход на карточку объекта',
-        ],
-    )
+    """Каталог объектов проживания."""
+    q = (request.GET.get('q') or '').strip()
+    accommodations = Accommodation.objects.select_related('scenic').all()
+    if q:
+        accommodations = accommodations.filter(
+            Q(name__icontains=q) | Q(address__icontains=q)
+            | Q(description__icontains=q)
+        )
+    return render(request, 'tourism/accommodation_list.html', {
+        'accommodations': accommodations,
+        'q': q,
+    })
 
 
 def accommodation_detail(request, pk):
-    """Карточка объекта проживания (прототип).
-
-    Маршрут: /accommodation/<pk>/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Карточка проживания',
-        description=(
-            'Детальная информация об объекте проживания: адрес, стоимость, '
-            'удобства, фотографии и отзывы.'
-        ),
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Фотографии и описание объекта',
-            'Список удобств и стоимость',
-            'Расстояние до достопримечательности',
-            'Отзывы пользователей',
-            'Ссылка на бронирование',
-        ],
-        route_params={'pk': pk},
-    )
+    """Карточка объекта проживания."""
+    accommodation = get_object_or_404(
+        Accommodation.objects.select_related('scenic'), pk=pk)
+    reviews = accommodation.reviews.select_related('user').all()
+    avg_rating = reviews.aggregate(value=Avg('rating'))['value']
+    return render(request, 'tourism/accommodation_detail.html', {
+        'accommodation': accommodation,
+        'reviews': reviews,
+        'avg_rating': avg_rating,
+    })
 
 
-# ── Путеводители ────────────────────────────────────────────────────────
+# ──────────────────────────────────────────────────────────────────────────
+#  Путеводители
+# ──────────────────────────────────────────────────────────────────────────
 
 def guide_list(request):
-    """Список путеводителей (прототип).
-
-    Маршрут: /guide/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Путеводители',
-        description='Каталог путеводителей и travel-заметок пользователей.',
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Список путеводителей с обложками',
-            'Поиск и сортировка по дате и просмотрам',
-            'Переход к чтению путеводителя',
-            'Постраничный вывод',
-        ],
+    """Каталог опубликованных путеводителей."""
+    q = (request.GET.get('q') or '').strip()
+    guides = (
+        Guide.objects.filter(status=Guide.Status.PUBLISHED)
+        .select_related('user')
+        .order_by('-created_at')
     )
+    if q:
+        guides = guides.filter(
+            Q(title__icontains=q) | Q(content__icontains=q))
+    return render(request, 'tourism/guide_list.html', {
+        'guides': guides,
+        'q': q,
+    })
 
 
 def guide_detail(request, pk):
-    """Просмотр путеводителя (прототип).
-
-    Маршрут: /guide/detail/<pk>/. Доступ: все пользователи.
-    """
-    return _prototype(
-        request,
-        title='Путеводитель',
-        description='Страница чтения путеводителя с текстом, автором и обложкой.',
-        access='Гость и авторизованный пользователь',
-        planned=[
-            'Заголовок, обложка и автор материала',
-            'Форматированный текст путеводителя',
-            'Счётчик просмотров',
-            'Добавление в избранное',
-        ],
-        route_params={'pk': pk},
+    """Просмотр путеводителя."""
+    guide = get_object_or_404(
+        Guide.objects.select_related('user'), pk=pk)
+    is_author = (
+        request.user.is_authenticated
+        and (guide.user_id == request.user.pk or request.user.is_staff)
     )
+    if guide.status != Guide.Status.PUBLISHED and not is_author:
+        raise Http404('Путеводитель не опубликован')
+
+    Guide.objects.filter(pk=pk).update(views=F('views') + 1)
+    guide.refresh_from_db(fields=['views'])
+    is_favorite = (
+        request.user.is_authenticated
+        and GuideCollection.objects.filter(
+            user=request.user, guide=guide).exists()
+    )
+    return render(request, 'tourism/guide_detail.html', {
+        'guide': guide,
+        'is_favorite': is_favorite,
+        'is_author': is_author,
+    })
 
 
+@login_required
 def guide_edit(request, pk=None):
-    """Создание или редактирование путеводителя (прототип).
+    """Создание или редактирование путеводителя."""
+    guide = None
+    if pk is not None:
+        guide = get_object_or_404(Guide, pk=pk)
+        if guide.user_id != request.user.pk and not request.user.is_staff:
+            raise PermissionDenied('Редактировать можно только свои путеводители')
 
-    Маршруты: /guide/edit/ (создание), /guide/edit/<pk>/ (редактирование).
-    Доступ: авторизованный пользователь.
-    """
-    return _prototype(
-        request,
-        title=('Редактирование путеводителя' if pk is not None
-               else 'Создание путеводителя'),
-        description=(
-            'Форма создания нового путеводителя или изменения существующего.'
-        ),
-        access='Авторизованный пользователь (USER)',
-        planned=[
-            'Заголовок и обложка путеводителя',
-            'Форматированный текст (редактор)',
-            'Черновик и публикация',
-            'Сохранение и предварительный просмотр',
-        ],
-        route_params={'pk': pk} if pk is not None else None,
-    )
+    if request.method == 'POST':
+        form = GuideForm(request.POST, instance=guide)
+        if form.is_valid():
+            guide = form.save(commit=False)
+            if guide.pk is None:
+                guide.user = request.user
+            guide.save()
+            messages.success(
+                request, 'Путеводитель сохранён.')
+            return redirect('guide_detail', pk=guide.pk)
+    else:
+        form = GuideForm(instance=guide)
+
+    return render(request, 'tourism/guide_form.html', {
+        'form': form,
+        'guide': guide,
+    })
 
 
+@login_required
 def my_guide_list(request):
-    """Мои путеводители (прототип).
-
-    Маршрут: /my-guide/. Доступ: авторизованный пользователь.
-    """
-    return _prototype(
-        request,
-        title='Мои путеводители',
-        description='Список путеводителей, созданных текущим пользователем.',
-        access='Авторизованный пользователь (USER)',
-        planned=[
-            'Мои путеводители со статусами публикации',
-            'Переход к редактированию',
-            'Удаление собственных записей',
-            'Создание нового путеводителя',
-        ],
-    )
+    """Мои путеводители."""
+    guides = request.user.guides.select_related('user').all()
+    return render(request, 'tourism/my_guide_list.html', {'guides': guides})
 
 
-# ── Личный кабинет и аутентификация ─────────────────────────────────────
+# ──────────────────────────────────────────────────────────────────────────
+#  Избранное, профиль, вход и регистрация
+# ──────────────────────────────────────────────────────────────────────────
 
-def profile(request):
-    """Личный кабинет (прототип).
-
-    Маршрут: /profile/. Доступ: авторизованный пользователь.
-    """
-    return _prototype(
-        request,
-        title='Личный кабинет',
-        description='Профиль пользователя, настройки и статистика.',
-        access='Авторизованный пользователь (USER)',
-        planned=[
-            'Данные профиля и аватар',
-            'Смена пароля',
-            'Статистика заказов и путеводителей',
-            'Быстрые ссылки на разделы',
-        ],
-    )
-
-
+@login_required
 def collection(request):
-    """Избранное (прототип).
-
-    Маршрут: /collection/. Доступ: авторизованный пользователь.
-    """
-    return _prototype(
-        request,
-        title='Избранное',
-        description='Сохранённые достопримечательности и путеводители.',
-        access='Авторизованный пользователь (USER)',
-        planned=[
-            'Вкладки «Достопримечательности» и «Путеводители»',
-            'Удаление из избранного',
-            'Переход к карточке объекта',
-        ],
+    """Избранные достопримечательности и путеводители."""
+    scenic_items = (
+        ScenicCollection.objects.filter(user=request.user)
+        .select_related('scenic', 'scenic__category')
     )
-
-
-def login_page(request):
-    """Страница входа (прототип).
-
-    Маршрут: /login/. Доступ: гость.
-    """
-    return _prototype(
-        request,
-        title='Вход',
-        description='Страница аутентификации пользователя.',
-        access='Гость',
-        planned=[
-            'Форма входа (логин/email и пароль)',
-            'Ссылка на регистрацию',
-            'Сообщение об ошибке входа',
-            'Перенаправление после входа',
-        ],
+    guide_items = (
+        GuideCollection.objects.filter(user=request.user)
+        .select_related('guide', 'guide__user')
     )
+    return render(request, 'tourism/collection.html', {
+        'scenic_items': scenic_items,
+        'guide_items': guide_items,
+    })
+
+
+@login_required
+@require_POST
+def toggle_scenic_favorite(request, scenic_id):
+    """Добавляет или удаляет достопримечательность из избранного."""
+    scenic = get_object_or_404(Scenic, pk=scenic_id)
+    obj, created = ScenicCollection.objects.get_or_create(
+        user=request.user, scenic=scenic)
+    if not created:
+        obj.delete()
+        messages.success(request, 'Достопримечательность удалена из избранного.')
+    else:
+        messages.success(request, 'Достопримечательность добавлена в избранное.')
+    return redirect('scenic_detail', pk=scenic_id)
+
+
+@login_required
+@require_POST
+def toggle_guide_favorite(request, guide_id):
+    """Добавляет или удаляет путеводитель из избранного."""
+    guide = get_object_or_404(Guide, pk=guide_id)
+    obj, created = GuideCollection.objects.get_or_create(
+        user=request.user, guide=guide)
+    if not created:
+        obj.delete()
+        messages.success(request, 'Путеводитель удалён из избранного.')
+    else:
+        messages.success(request, 'Путеводитель добавлен в избранное.')
+    return redirect('guide_detail', pk=guide_id)
+
+
+@login_required
+def profile(request):
+    """Личный кабинет пользователя."""
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Профиль сохранён.')
+            return redirect('profile')
+    else:
+        form = ProfileForm(instance=request.user)
+
+    context = {
+        'form': form,
+        'orders_count': request.user.orders.count(),
+        'guides_count': request.user.guides.count(),
+        'scenic_favorites': request.user.scenic_collection.count(),
+        'guide_favorites': request.user.guide_collection.count(),
+    }
+    return render(request, 'tourism/profile.html', context)
+
+
+class LoginPageView(LoginView):
+    """Страница входа (встроенное представление Django)."""
+
+    template_name = 'tourism/login.html'
+    authentication_form = LoginForm
+    redirect_authenticated_user = True
+
+
+class LogoutPageView(LogoutView):
+    """Выход из системы (POST-форма в шапке сайта)."""
+
+    next_page = 'home'
 
 
 def register_page(request):
-    """Страница регистрации (прототип).
+    """Регистрация нового пользователя."""
+    if request.user.is_authenticated:
+        return redirect('home')
 
-    Маршрут: /register/. Доступ: гость.
-    """
-    return _prototype(
-        request,
-        title='Регистрация',
-        description='Страница создания новой учётной записи.',
-        access='Гость',
-        planned=[
-            'Форма регистрации (логин, email, пароль)',
-            'Проверка занятости логина и email',
-            'Согласие с правилами',
-            'Перенаправление на вход',
-        ],
-    )
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(
+                request, 'Регистрация выполнена. Добро пожаловать!')
+            return redirect('home')
+    else:
+        form = RegisterForm()
+
+    return render(request, 'tourism/register.html', {'form': form})

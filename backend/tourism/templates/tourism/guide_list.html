@@ -1,0 +1,59 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Путеводители — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Путеводители</h1>
+        <p class="muted">Маршруты и советы путешественников.</p>
+    </div>
+    {% if user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'guide_create' %}">Создать путеводитель</a>
+    {% endif %}
+</div>
+
+<form method="get" action="{% url 'guide_list' %}" class="search-panel">
+    <input type="text" name="q" value="{{ q }}" class="form-control search-input"
+           placeholder="Поиск по заголовку и тексту">
+    <button type="submit" class="btn btn-primary">Найти</button>
+    {% if q %}
+        <a class="btn btn-light" href="{% url 'guide_list' %}">Сбросить</a>
+    {% endif %}
+</form>
+
+{% if guides %}
+    <div class="cards">
+        {% for guide in guides %}
+            <article class="card">
+                <div class="card-top">
+                    <span class="badge">Путеводитель</span>
+                    <span class="muted">{{ guide.created_at|date:"d.m.Y" }}</span>
+                </div>
+                <h2 class="card-title">
+                    <a href="{% url 'guide_detail' guide.pk %}">{{ guide.title }}</a>
+                </h2>
+                <p class="location">Автор: {{ guide.user.display_name }}</p>
+                <p class="description">{{ guide.content|striptags|truncatechars:130 }}</p>
+                <div class="card-bottom">
+                    <span class="muted">{{ guide.views }} просмотров</span>
+                    <a class="btn btn-link" href="{% url 'guide_detail' guide.pk %}">
+                        Читать →
+                    </a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty">
+        Пока нет путеводителей.
+        {% if user.is_authenticated %}
+            <div class="empty-action">
+                <a class="btn btn-primary" href="{% url 'guide_create' %}">
+                    Создать первый путеводитель
+                </a>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

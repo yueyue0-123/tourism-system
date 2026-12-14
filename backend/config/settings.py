@@ -25,7 +25,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'tourism',
+    'tourism.apps.TourismConfig',
 ]
 
 MIDDLEWARE = [
@@ -69,11 +69,13 @@ AUTH_PASSWORD_VALIDATORS = []
 LANGUAGE_CODE = 'ru-ru'
 TIME_ZONE = 'Europe/Moscow'
 USE_I18N = True
-USE_TZ = False
+USE_TZ = True
 
 STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+AUTH_USER_MODEL = 'tourism.User'
 
 # Используется на следующих этапах при подключении аутентификации
 LOGIN_URL = '/login/'

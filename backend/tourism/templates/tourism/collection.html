@@ -1,0 +1,88 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Избранное — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Избранное</h1>
+        <p class="muted">Сохранённые объекты и путеводители для поездки.</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Достопримечательности</h2>
+        </div>
+    </div>
+    {% if scenic_items %}
+        <div class="cards">
+            {% for item in scenic_items %}
+                <article class="card">
+                    <div class="card-top">
+                        <span class="badge">
+                            {{ item.scenic.category.name|default:"Без категории" }}
+                        </span>
+                        <span class="rating">★ {{ item.scenic.rating }}</span>
+                    </div>
+                    <h3 class="card-title">
+                        <a href="{% url 'scenic_detail' item.scenic.pk %}">
+                            {{ item.scenic.name }}
+                        </a>
+                    </h3>
+                    <p class="location">{{ item.scenic.location }}</p>
+                    <div class="card-bottom">
+                        <a class="btn btn-light btn-sm"
+                           href="{% url 'scenic_detail' item.scenic.pk %}">Открыть</a>
+                        <form method="post"
+                              action="{% url 'toggle_scenic_favorite' item.scenic.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link">Убрать</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">В избранном нет достопримечательностей.</div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Путеводители</h2>
+        </div>
+    </div>
+    {% if guide_items %}
+        <div class="cards">
+            {% for item in guide_items %}
+                <article class="card">
+                    <div class="card-top">
+                        <span class="badge">Путеводитель</span>
+                        <span class="muted">{{ item.guide.created_at|date:"d.m.Y" }}</span>
+                    </div>
+                    <h3 class="card-title">
+                        <a href="{% url 'guide_detail' item.guide.pk %}">
+                            {{ item.guide.title }}
+                        </a>
+                    </h3>
+                    <p class="location">Автор: {{ item.guide.user.display_name }}</p>
+                    <div class="card-bottom">
+                        <a class="btn btn-light btn-sm"
+                           href="{% url 'guide_detail' item.guide.pk %}">Читать</a>
+                        <form method="post"
+                              action="{% url 'toggle_guide_favorite' item.guide.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link">Убрать</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">В избранном нет путеводителей.</div>
+    {% endif %}
+</section>
+{% endblock %}

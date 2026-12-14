@@ -1,0 +1,45 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Оплата заказа — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Оплата заказа</h1>
+        <p class="muted">Заказ <code>{{ order.order_no }}</code></p>
+    </div>
+</div>
+
+<div class="two-column">
+    <div class="form-card">
+        <form method="post">
+            {% csrf_token %}
+            {% include 'tourism/_form_fields.html' %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Оплатить</button>
+                <a class="btn btn-light" href="{% url 'order_list' %}">Отмена</a>
+            </div>
+        </form>
+        <p class="muted">
+            Демонстрационный режим: платёж сразу подтверждается и заказ
+            переходит в статус «Оплачен».
+        </p>
+    </div>
+
+    <aside class="summary-card">
+        <span class="eyebrow">Заказ</span>
+        <h2>{{ order.scenic_name|default:order.scenic.name }}</h2>
+        <ul class="summary-list">
+            <li><span>Билет</span><strong>{{ order.ticket_name }}</strong></li>
+            <li><span>Дата посещения</span><strong>{{ order.visit_date|date:"d.m.Y" }}</strong></li>
+            <li><span>Количество</span><strong>{{ order.quantity }}</strong></li>
+            <li><span>Цена за билет</span><strong>¥{{ order.unit_price }}</strong></li>
+        </ul>
+        <div class="summary-total">
+            <span>Итого</span>
+            <strong>¥{{ order.total_amount }}</strong>
+        </div>
+        <p class="muted">Посетитель: {{ order.visitor_name }} · {{ order.visitor_phone }}</p>
+    </aside>
+</div>
+{% endblock %}

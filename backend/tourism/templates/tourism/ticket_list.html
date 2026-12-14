@@ -1,0 +1,50 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Билеты — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Билеты</h1>
+        <p class="muted">Выберите достопримечательность и подходящий тип билета.</p>
+    </div>
+</div>
+
+{% if tickets %}
+    <div class="cards">
+        {% for ticket in tickets %}
+            <article class="card">
+                <div class="card-top">
+                    <span class="badge">{{ ticket.get_ticket_type_display }}</span>
+                    <span class="price">¥{{ ticket.current_price }}</span>
+                </div>
+                <h2 class="card-title">{{ ticket.ticket_name }}</h2>
+                <p class="location">
+                    <a href="{% url 'scenic_detail' ticket.scenic.pk %}">
+                        {{ ticket.scenic.name }}
+                    </a> · {{ ticket.scenic.location }}
+                </p>
+                {% if ticket.discount_price %}
+                    <p class="muted">Обычная цена: <s>¥{{ ticket.price }}</s></p>
+                {% endif %}
+                {% if ticket.valid_period %}
+                    <p class="description">{{ ticket.valid_period }}</p>
+                {% endif %}
+                <div class="card-bottom">
+                    <span class="muted">Осталось: {{ ticket.stock }}</span>
+                    {% if ticket.stock > 0 %}
+                        <a class="btn btn-primary btn-sm"
+                           href="{% url 'ticket_booking' ticket.scenic.pk %}?ticket={{ ticket.pk }}">
+                            Купить
+                        </a>
+                    {% else %}
+                        <span class="muted">Нет в наличии</span>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty">Билеты пока не добавлены.</div>
+{% endif %}
+{% endblock %}

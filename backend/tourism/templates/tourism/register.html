@@ -1,0 +1,22 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Регистрация — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card auth-card-wide">
+        <span class="eyebrow">Новый пользователь</span>
+        <h1>Регистрация</h1>
+        <p class="muted">Создайте аккаунт, чтобы бронировать билеты и публиковать путеводители.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% include 'tourism/_form_fields.html' %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                <a class="btn btn-light" href="{% url 'login' %}">У меня есть аккаунт</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

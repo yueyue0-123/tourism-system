@@ -1,0 +1,70 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}
+    {% if category %}{{ category.name }}{% else %}Достопримечательности{% endif %} — Туристическая ИС
+{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>
+            {% if category %}Достопримечательности: {{ category.name }}
+            {% else %}Достопримечательности{% endif %}
+        </h1>
+        <p class="muted">Найдено: {{ scenics|length }} из {{ total }}</p>
+    </div>
+    {% if user.is_authenticated %}
+        <a class="btn btn-light" href="{% url 'collection' %}">Избранное</a>
+    {% endif %}
+</div>
+
+<form method="get" action="{% url 'scenic_list' %}" class="search-panel">
+    <input type="text" name="q" value="{{ q }}" class="form-control search-input"
+           placeholder="Поиск по названию, описанию или месту">
+    <select name="category" class="form-control search-select">
+        <option value="">Все категории</option>
+        {% for category_item in categories %}
+            <option value="{{ category_item.pk }}"
+                    {% if selected_category == category_item.pk|stringformat:"s" %}selected{% endif %}>
+                {{ category_item.name }}
+            </option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Найти</button>
+    {% if q or selected_category %}
+        <a class="btn btn-light" href="{% url 'scenic_list' %}">Сбросить</a>
+    {% endif %}
+</form>
+
+{% if scenics %}
+    <div class="cards">
+        {% for scenic in scenics %}
+            <article class="card">
+                <div class="card-top">
+                    <span class="badge">
+                        {{ scenic.category.name|default:"Без категории" }}
+                    </span>
+                    <span class="rating">★ {{ scenic.rating }}</span>
+                </div>
+                <h2 class="card-title">
+                    <a href="{% url 'scenic_detail' scenic.pk %}">{{ scenic.name }}</a>
+                </h2>
+                <p class="location">{{ scenic.location }}</p>
+                <p class="description">{{ scenic.description|truncatechars:120 }}</p>
+                <div class="card-bottom">
+                    <span class="price">
+                        {% if scenic.price %}¥{{ scenic.price }}{% else %}Бесплатно{% endif %}
+                    </span>
+                    <a class="btn btn-link" href="{% url 'scenic_detail' scenic.pk %}">
+                        Подробнее →
+                    </a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty">
+        Ничего не найдено. Попробуйте изменить условия поиска.
+    </div>
+{% endif %}
+{% endblock %}

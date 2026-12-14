@@ -1,0 +1,38 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}
+    {% if guide %}Редактирование путеводителя{% else %}Новый путеводитель{% endif %} — Туристическая ИС
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'guide_list' %}">← Все путеводители</a>
+</div>
+
+<div class="page-head">
+    <div>
+        <h1>
+            {% if guide %}Редактирование путеводителя{% else %}Новый путеводитель{% endif %}
+        </h1>
+        <p class="muted">
+            {% if guide %}Измените текст и сохраните публикацию.
+            {% else %}Опишите маршрут, впечатления и полезные советы.{% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="form-card">
+    <form method="post">
+        {% csrf_token %}
+        {% include 'tourism/_form_fields.html' %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            {% if guide %}
+                <a class="btn btn-light" href="{% url 'guide_detail' guide.pk %}">Отмена</a>
+            {% else %}
+                <a class="btn btn-light" href="{% url 'guide_list' %}">Отмена</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}

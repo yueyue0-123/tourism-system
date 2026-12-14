@@ -1,0 +1,56 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Проживание рядом — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Проживание рядом</h1>
+        <p class="muted">Гостиницы, хостелы и гостевые дома рядом с объектами.</p>
+    </div>
+</div>
+
+<form method="get" action="{% url 'accommodation_list' %}" class="search-panel">
+    <input type="text" name="q" value="{{ q }}" class="form-control search-input"
+           placeholder="Название или адрес объекта проживания">
+    <button type="submit" class="btn btn-primary">Найти</button>
+    {% if q %}
+        <a class="btn btn-light" href="{% url 'accommodation_list' %}">Сбросить</a>
+    {% endif %}
+</form>
+
+{% if accommodations %}
+    <div class="cards">
+        {% for accommodation in accommodations %}
+            <article class="card">
+                <div class="card-top">
+                    <span class="badge">{{ accommodation.get_accommodation_type_display }}</span>
+                    <span class="rating">★ {{ accommodation.star_level }}</span>
+                </div>
+                <h2 class="card-title">
+                    <a href="{% url 'accommodation_detail' accommodation.pk %}">
+                        {{ accommodation.name }}
+                    </a>
+                </h2>
+                <p class="location">{{ accommodation.address }}</p>
+                {% if accommodation.scenic %}
+                    <p class="muted">
+                        Рядом: <a href="{% url 'scenic_detail' accommodation.scenic.pk %}">
+                            {{ accommodation.scenic.name }}
+                        </a>
+                    </p>
+                {% endif %}
+                <p class="description">{{ accommodation.description|truncatechars:110 }}</p>
+                <div class="card-bottom">
+                    <span class="price">{{ accommodation.price_range|default:"Цена не указана" }}</span>
+                    <a class="btn btn-link" href="{% url 'accommodation_detail' accommodation.pk %}">
+                        Подробнее →
+                    </a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty">Объекты проживания не найдены.</div>
+{% endif %}
+{% endblock %}

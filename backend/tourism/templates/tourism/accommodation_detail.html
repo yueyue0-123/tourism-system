@@ -1,0 +1,76 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}{{ accommodation.name }} — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'accommodation_list' %}">← Проживание рядом</a>
+</div>
+
+<article class="detail-card">
+    <div class="detail-head">
+        <div>
+            <span class="badge">{{ accommodation.get_accommodation_type_display }}</span>
+            <h1>{{ accommodation.name }}</h1>
+            <p class="location">{{ accommodation.address }}</p>
+            <p class="detail-rating">
+                ★ {{ accommodation.star_level }}
+                {% if avg_rating %}<span class="muted">(средняя оценка отзывов: {{ avg_rating|floatformat:1 }})</span>{% endif %}
+            </p>
+        </div>
+        {% if accommodation.scenic %}
+            <div class="detail-actions">
+                <a class="btn btn-primary" href="{% url 'scenic_detail' accommodation.scenic.pk %}">
+                    К достопримечательности
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <p class="description">{{ accommodation.description|default:"Описание не указано." }}</p>
+
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-label">Стоимость</span>
+            <span class="info-value">{{ accommodation.price_range|default:"Не указана" }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Телефон</span>
+            <span class="info-value">{{ accommodation.contact_phone|default:"Не указан" }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Расстояние до объекта</span>
+            <span class="info-value">{{ accommodation.distance|default:"Не указано" }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Особенности</span>
+            <span class="info-value">{{ accommodation.features|default:"Не указаны" }}</span>
+        </div>
+    </div>
+</article>
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Отзывы</h2>
+            <p class="muted">Впечатления гостей об объекте проживания.</p>
+        </div>
+    </div>
+    {% if reviews %}
+        <div class="review-list">
+            {% for review in reviews %}
+                <article class="review-card">
+                    <div class="review-head">
+                        <strong>{{ review.user.display_name }}</strong>
+                        <span class="rating">★ {{ review.rating }}</span>
+                    </div>
+                    <p class="review-text">{{ review.content }}</p>
+                    <span class="muted">{{ review.created_at|date:"d.m.Y H:i" }}</span>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">Отзывов пока нет.</div>
+    {% endif %}
+</section>
+{% endblock %}

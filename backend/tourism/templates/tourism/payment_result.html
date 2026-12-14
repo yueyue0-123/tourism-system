@@ -1,0 +1,28 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Результат оплаты — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="result-card result-success">
+    <span class="result-icon">✓</span>
+    <h1>Оплата прошла успешно</h1>
+    {% if order %}
+        <p class="result-text">
+            Заказ <code>{{ order.order_no }}</code> на «{{ order.scenic_name|default:order.scenic.name }}»
+            оплачен. Сумма: <strong>¥{{ order.total_amount }}</strong>.
+        </p>
+        <div class="result-actions">
+            <a class="btn btn-primary" href="{% url 'order_list' %}">Мои заказы</a>
+            <a class="btn btn-light" href="{% url 'scenic_list' %}">К каталогу</a>
+        </div>
+    {% else %}
+        <p class="result-text">
+            Платёж подтверждён. Информацию о заказе можно посмотреть в личном кабинете.
+        </p>
+        <div class="result-actions">
+            <a class="btn btn-primary" href="{% url 'order_list' %}">Мои заказы</a>
+            <a class="btn btn-light" href="{% url 'home' %}">На главную</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

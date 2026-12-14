@@ -1,0 +1,172 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}{{ scenic.name }} — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'scenic_list' %}">← Все достопримечательности</a>
+</div>
+
+<article class="detail-card">
+    <div class="detail-head">
+        <div>
+            <span class="badge">{{ scenic.category.name|default:"Без категории" }}</span>
+            <h1>{{ scenic.name }}</h1>
+            <p class="location">{{ scenic.location }}</p>
+            <p class="detail-rating">★ {{ scenic.rating }}
+                <span class="muted">({{ scenic.review_count }} отзывов)</span>
+            </p>
+        </div>
+        <div class="detail-actions">
+            {% if tickets %}
+                <a class="btn btn-primary" href="{% url 'ticket_booking' scenic.pk %}">
+                    Купить билет
+                </a>
+            {% endif %}
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'toggle_scenic_favorite' scenic.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-light">
+                        {% if is_favorite %}Убрать из избранного{% else %}В избранное{% endif %}
+                    </button>
+                </form>
+            {% else %}
+                <a class="btn btn-light"
+                   href="{% url 'login' %}?next={{ request.path|urlencode }}">
+                    В избранное
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="description">{{ scenic.description|default:"Описание не указано." }}</p>
+
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-label">Стоимость посещения</span>
+            <span class="info-value">
+                {% if scenic.price %}¥{{ scenic.price }}{% else %}Бесплатно{% endif %}
+            </span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Режим работы</span>
+            <span class="info-value">{{ scenic.opening_hours|default:"Не указан" }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Координаты</span>
+            <span class="info-value">
+                {{ scenic.longitude|default:"—" }}, {{ scenic.latitude|default:"—" }}
+            </span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Добавлено</span>
+            <span class="info-value">{{ scenic.created_at|date:"d.m.Y" }}</span>
+        </div>
+    </div>
+</article>
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Билеты</h2>
+            <p class="muted">Доступные типы билетов на объект.</p>
+        </div>
+    </div>
+    {% if tickets %}
+        <div class="cards">
+            {% for ticket in tickets %}
+                <article class="card">
+                    <div class="card-top">
+                        <span class="badge">{{ ticket.get_ticket_type_display }}</span>
+                        <span class="price">¥{{ ticket.current_price }}</span>
+                    </div>
+                    <h3 class="card-title">{{ ticket.ticket_name }}</h3>
+                    {% if ticket.discount_price %}
+                        <p class="location">
+                            Обычная цена: <s>¥{{ ticket.price }}</s>
+                        </p>
+                    {% endif %}
+                    {% if ticket.valid_period %}
+                        <p class="description">{{ ticket.valid_period }}</p>
+                    {% endif %}
+                    <div class="card-bottom">
+                        <span class="muted">Осталось: {{ ticket.stock }}</span>
+                        {% if ticket.stock > 0 %}
+                            <a class="btn btn-primary btn-sm"
+                               href="{% url 'ticket_booking' scenic.pk %}?ticket={{ ticket.pk }}">
+                                Забронировать
+                            </a>
+                        {% else %}
+                            <span class="muted">Нет в наличии</span>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">Билеты для этой достопримечательности пока не добавлены.</div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Проживание рядом</h2>
+            <p class="muted">Где остановиться рядом с объектом.</p>
+        </div>
+    </div>
+    {% if accommodations %}
+        <div class="cards">
+            {% for accommodation in accommodations %}
+                <article class="card">
+                    <div class="card-top">
+                        <span class="badge">{{ accommodation.get_accommodation_type_display }}</span>
+                        <span class="rating">★ {{ accommodation.star_level }}</span>
+                    </div>
+                    <h3 class="card-title">
+                        <a href="{% url 'accommodation_detail' accommodation.pk %}">
+                            {{ accommodation.name }}
+                        </a>
+                    </h3>
+                    <p class="location">{{ accommodation.address }}</p>
+                    <p class="description">{{ accommodation.description|truncatechars:100 }}</p>
+                    <div class="card-bottom">
+                        <span class="price">{{ accommodation.price_range|default:"Цена не указана" }}</span>
+                        <a class="btn btn-link"
+                           href="{% url 'accommodation_detail' accommodation.pk %}">
+                            Подробнее →
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">Объекты проживания рядом пока не добавлены.</div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-head">
+        <div>
+            <h2>Отзывы</h2>
+            <p class="muted">Впечатления пользователей об объекте.</p>
+        </div>
+    </div>
+    {% if comments %}
+        <div class="review-list">
+            {% for comment in comments %}
+                <article class="review-card">
+                    <div class="review-head">
+                        <strong>{{ comment.user.display_name }}</strong>
+                        {% if comment.rating %}<span class="rating">★ {{ comment.rating }}</span>{% endif %}
+                    </div>
+                    <p class="review-text">{{ comment.content }}</p>
+                    <span class="muted">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">Отзывов пока нет.</div>
+    {% endif %}
+</section>
+{% endblock %}

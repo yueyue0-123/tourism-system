@@ -1,0 +1,46 @@
+{% extends 'tourism/base.html' %}
+
+{% block title %}Мои путеводители — Туристическая ИС{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Мои путеводители</h1>
+        <p class="muted">Черновики и опубликованные материалы.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'guide_create' %}">Создать путеводитель</a>
+</div>
+
+{% if guides %}
+    <div class="cards">
+        {% for guide in guides %}
+            <article class="card">
+                <div class="card-top">
+                    <span class="badge">
+                        {% if guide.status == 'PUBLISHED' %}Опубликован{% else %}Черновик{% endif %}
+                    </span>
+                    <span class="muted">{{ guide.created_at|date:"d.m.Y" }}</span>
+                </div>
+                <h2 class="card-title">
+                    <a href="{% url 'guide_detail' guide.pk %}">{{ guide.title }}</a>
+                </h2>
+                <p class="location">Просмотров: {{ guide.views }}</p>
+                <div class="card-bottom">
+                    <span class="muted">Обновлён: {{ guide.updated_at|date:"d.m.Y H:i" }}</span>
+                    <a class="btn btn-light btn-sm"
+                       href="{% url 'guide_edit' guide.pk %}">Редактировать</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty">
+        Вы ещё не создавали путеводителей.
+        <div class="empty-action">
+            <a class="btn btn-primary" href="{% url 'guide_create' %}">
+                Создать первый путеводитель
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
