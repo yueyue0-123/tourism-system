@@ -62,7 +62,14 @@ Django-backend и немного оптимизированы: общая схе
 Скриншоты страницы репозитория и GitHub-описания проекта (README) приведены
 в документе
 [`reports/Описание_проекта_GitHub.docx`](reports/Описание_проекта_GitHub.docx).
-Описание проекта также доступно на странице репозитория GitHub.
+
+| Расположение проекта | README на GitHub |
+| --- | --- |
+| ![Каталог backend на GitHub](presentation/screenshots/16_github_backend.png) | ![README на GitHub](presentation/screenshots/17_github_readme.png) |
+
+| GitHub-описание проекта (README) |
+| --- |
+| ![GitHub-описание](presentation/screenshots/15_github_repo_intro.png) |
 
 ## Демонстрационные пользователи
 

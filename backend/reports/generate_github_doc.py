@@ -31,20 +31,12 @@ FOLDER_URL = (
     'https://github.com/yueyue0-123/tourism-system/tree/master/backend')
 
 SHOTS = [
-    ('01_home.png', 'Главная страница'),
-    ('02_scenic_list.png', 'Каталог достопримечательностей'),
-    ('03_scenic_detail.png', 'Карточка достопримечательности'),
-    ('04_tickets.png', 'Страница билетов'),
-    ('09_booking.png', 'Бронирование билета'),
-    ('05_guides.png', 'Каталог путеводителей'),
-    ('12_guide_detail.png', 'Страница путеводителя'),
-    ('06_login.png', 'Страница входа'),
-    ('11_register.png', 'Страница регистрации'),
-    ('07_profile.png', 'Личный кабинет'),
-    ('08_orders.png', 'Мои заказы'),
-    ('10_collection.png', 'Избранное'),
-    ('13_admin.png', 'Административная панель Django'),
-    ('14_admin_scenic.png', 'Достопримечательности в административной панели'),
+    ('16_github_backend.png',
+     'Расположение проекта: каталог backend/ в репозитории tourism-system'),
+    ('17_github_readme.png',
+     'Страница README.md в каталоге backend/ на GitHub'),
+    ('15_github_repo_intro.png',
+     'GitHub-описание проекта: фрагмент README репозитория'),
 ]
 
 
@@ -164,18 +156,20 @@ def build_document():
          'модели приложения, шаблоны страниц, пользователи приложения'],
         ['Презентация', 'backend/presentation/',
          'Презентация_Туристическая_ИС.pptx, доклад'],
-        ['Скриншоты', 'backend/presentation/screenshots/',
-         '14 изображений страниц приложения'],
+        ['GitHub-скриншоты', 'backend/reports/Описание_проекта_GitHub.docx',
+         'расположение проекта и описание на GitHub'],
         ['Тесты', 'backend/tourism/tests.py',
          '13 автоматических проверок'],
     ], widths=[3.4, 6.8, 6.3], size=9)
     blank(doc, 1)
 
-    heading(doc, '4. Скриншоты приложения')
+    heading(doc, '4. Скриншоты GitHub')
     blank(doc, 1)
-    mkp(doc, 'Ниже приведены скриншоты работающего приложения. Оригиналы '
-             'изображений находятся в каталоге '
-             'backend/presentation/screenshots/ репозитория.', align=JUSTIFY)
+    mkp(doc, 'Ниже приведены скриншоты страницы GitHub, подтверждающие '
+             'расположение проекта в репозитории tourism-system и '
+             'GitHub-описание проекта (README). Оригиналы изображений '
+             'находятся в каталоге backend/presentation/screenshots/ '
+             'репозитория.', align=JUSTIFY)
     blank(doc, 1)
     for number, (name, description) in enumerate(SHOTS, 1):
         add_figure(doc, name, f'{description} ({name})', number)
