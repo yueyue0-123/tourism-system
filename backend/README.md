@@ -5,6 +5,20 @@ Django-проект для разрабатываемого приложения
 настоящими шаблонами, регистрация, вход и разграничение доступа к личному
 кабинету.
 
+## Расположение проекта в репозитории
+
+| Параметр | Значение |
+| --- | --- |
+| Репозиторий | [yueyue0-123/tourism-system](https://github.com/yueyue0-123/tourism-system) |
+| Каталог проекта | `backend/` |
+| Ссылка на каталог | https://github.com/yueyue0-123/tourism-system/tree/master/backend |
+| Ветка | `master` |
+| Документ о проекте | [`reports/Описание_проекта_GitHub.docx`](reports/Описание_проекта_GitHub.docx) |
+
+Проект находится в каталоге `backend/` репозитория `tourism-system`.
+Отдельный документ с описанием расположения, ссылками и скриншотами —
+[`reports/Описание_проекта_GitHub.docx`](reports/Описание_проекта_GitHub.docx).
+
 ## Связь с предыдущими шестью лабораторными работами
 
 Проект продолжает единую предметную область и основную сущность **Scenic** из
@@ -40,6 +54,41 @@ Django-backend и немного оптимизированы: общая схе
 | Отчёт «Пользователи приложения» | [`reports/Отчет_Пользователи_приложения.docx`](reports/Отчет_Пользователи_приложения.docx) |
 | Презентация | [`presentation/Презентация_Туристическая_ИС.pptx`](presentation/Презентация_Туристическая_ИС.pptx) |
 | Доклад к презентации | [`presentation/Доклад_к_презентации.md`](presentation/Доклад_к_презентации.md) |
+| Документ о проекте в GitHub | [`reports/Описание_проекта_GitHub.docx`](reports/Описание_проекта_GitHub.docx) |
+
+## Скриншоты приложения
+
+Все 14 скриншотов находятся в каталоге
+[`presentation/screenshots/`](presentation/screenshots/). Ниже показаны
+страницы работающего приложения.
+
+| Главная | Достопримечательности |
+| --- | --- |
+| ![Главная](presentation/screenshots/01_home.png) | ![Каталог достопримечательностей](presentation/screenshots/02_scenic_list.png) |
+
+| Карточка объекта | Билеты |
+| --- | --- |
+| ![Карточка достопримечательности](presentation/screenshots/03_scenic_detail.png) | ![Билеты](presentation/screenshots/04_tickets.png) |
+
+| Бронирование билета | Путеводители |
+| --- | --- |
+| ![Бронирование билета](presentation/screenshots/09_booking.png) | ![Путеводители](presentation/screenshots/05_guides.png) |
+
+| Страница путеводителя | Вход |
+| --- | --- |
+| ![Страница путеводителя](presentation/screenshots/12_guide_detail.png) | ![Вход](presentation/screenshots/06_login.png) |
+
+| Регистрация | Личный кабинет |
+| --- | --- |
+| ![Регистрация](presentation/screenshots/11_register.png) | ![Личный кабинет](presentation/screenshots/07_profile.png) |
+
+| Мои заказы | Избранное |
+| --- | --- |
+| ![Мои заказы](presentation/screenshots/08_orders.png) | ![Избранное](presentation/screenshots/10_collection.png) |
+
+| Административная панель | Достопримечательности в админке |
+| --- | --- |
+| ![Административная панель](presentation/screenshots/13_admin.png) | ![Достопримечательности в админке](presentation/screenshots/14_admin_scenic.png) |
 
 ## Демонстрационные пользователи
 
