@@ -16,7 +16,8 @@ Django-проект для разрабатываемого приложения
 | Документ о проекте | [`reports/Описание_проекта_GitHub.docx`](reports/Описание_проекта_GitHub.docx) |
 
 Проект находится в каталоге `backend/` репозитория `tourism-system`.
-Отдельный документ с описанием расположения, ссылками и скриншотами —
+Отдельный документ с описанием расположения, ссылками и скриншотами
+GitHub-страниц —
 [`reports/Описание_проекта_GitHub.docx`](reports/Описание_проекта_GitHub.docx).
 
 ## Связь с предыдущими шестью лабораторными работами
@@ -56,39 +57,12 @@ Django-backend и немного оптимизированы: общая схе
 | Доклад к презентации | [`presentation/Доклад_к_презентации.md`](presentation/Доклад_к_презентации.md) |
 | Документ о проекте в GitHub | [`reports/Описание_проекта_GitHub.docx`](reports/Описание_проекта_GitHub.docx) |
 
-## Скриншоты приложения
+## Скриншоты GitHub
 
-Все 14 скриншотов находятся в каталоге
-[`presentation/screenshots/`](presentation/screenshots/). Ниже показаны
-страницы работающего приложения.
-
-| Главная | Достопримечательности |
-| --- | --- |
-| ![Главная](presentation/screenshots/01_home.png) | ![Каталог достопримечательностей](presentation/screenshots/02_scenic_list.png) |
-
-| Карточка объекта | Билеты |
-| --- | --- |
-| ![Карточка достопримечательности](presentation/screenshots/03_scenic_detail.png) | ![Билеты](presentation/screenshots/04_tickets.png) |
-
-| Бронирование билета | Путеводители |
-| --- | --- |
-| ![Бронирование билета](presentation/screenshots/09_booking.png) | ![Путеводители](presentation/screenshots/05_guides.png) |
-
-| Страница путеводителя | Вход |
-| --- | --- |
-| ![Страница путеводителя](presentation/screenshots/12_guide_detail.png) | ![Вход](presentation/screenshots/06_login.png) |
-
-| Регистрация | Личный кабинет |
-| --- | --- |
-| ![Регистрация](presentation/screenshots/11_register.png) | ![Личный кабинет](presentation/screenshots/07_profile.png) |
-
-| Мои заказы | Избранное |
-| --- | --- |
-| ![Мои заказы](presentation/screenshots/08_orders.png) | ![Избранное](presentation/screenshots/10_collection.png) |
-
-| Административная панель | Достопримечательности в админке |
-| --- | --- |
-| ![Административная панель](presentation/screenshots/13_admin.png) | ![Достопримечательности в админке](presentation/screenshots/14_admin_scenic.png) |
+Скриншоты страницы репозитория и GitHub-описания проекта (README) приведены
+в документе
+[`reports/Описание_проекта_GitHub.docx`](reports/Описание_проекта_GitHub.docx).
+Описание проекта также доступно на странице репозитория GitHub.
 
 ## Демонстрационные пользователи
 
